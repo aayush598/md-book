@@ -166,7 +166,7 @@ export const BOOKS: BookInfo[] = [
   },
   {
     id: "dp-blind",
-    name: "Blind DSA — Dynamic Programming",
+    name: "Blind DSA Resource by Aayush",
     owner: "aayush598",
     repo: "learn-techstacks",
     branch: "main",
