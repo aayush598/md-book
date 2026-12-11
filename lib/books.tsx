@@ -170,11 +170,11 @@ export const BOOKS: BookInfo[] = [
     owner: "aayush598",
     repo: "learn-techstacks",
     branch: "main",
-    path: "BlindDSAResourceByAayush/DP",
+    path: "BlindDSAResourceByAayush",
     description:
-      "Dynamic programming from the ground up — 1D and grid DP, knapsack, strings, subsequences, intervals, stocks, bitmask, tree and graph DP, probability, digit DP, optimization, game theory, and advanced state DP.",
-    chapters: 1,
-    files: 23,
+      "The complete Blind DSA resource — dynamic programming, greedy, and more topics added over time. Cover fundamentals, patterns, and advanced problem-solving techniques.",
+    chapters: 2,
+    files: 50,
     gradient: "from-fuchsia-500 to-purple-700",
     icon: (
       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
