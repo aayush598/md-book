@@ -183,6 +183,24 @@ export const BOOKS: BookInfo[] = [
     ),
   },
   {
+    id: "roadmaps",
+    name: "Tech Stack Roadmaps",
+    owner: "aayush598",
+    repo: "learn-techstacks",
+    branch: "main",
+    path: "roadmaps",
+    description:
+      "Step-by-step roadmaps to master tech stacks — starting with the complete Microservices roadmap, with more stacks added over time.",
+    chapters: 1,
+    files: 1,
+    gradient: "from-teal-500 to-emerald-700",
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+      </svg>
+    ),
+  },
+  {
     id: "gate-ece",
     name: "GATE ECE Analog Circuits",
     owner: "aayush598",
