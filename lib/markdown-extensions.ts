@@ -199,6 +199,14 @@ export function renderMath(html: string): string {
     }
   );
 
+  result = result.replace(/\\\[([\s\S]*?)\\\]/g, (_m: string, c: string) => {
+    return `<div class="math-display">$$${escapeHtml(c.trim())}$$</div>`;
+  });
+
+  result = result.replace(/\\\((.+?)\\\)/g, (_m: string, c: string) => {
+    return `<span class="math-inline">$${escapeHtml(c.trim())}$</span>`;
+  });
+
   result = result.replace(/\$\$([\s\S]*?)\$\$/g, (_m: string, c: string) => {
     return `<div class="math-display">$$${escapeHtml(c)}$$</div>`;
   });

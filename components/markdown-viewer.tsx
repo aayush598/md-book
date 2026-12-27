@@ -2,12 +2,26 @@
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import hljs from "highlight.js";
 import { useState, useCallback, useMemo, type ReactNode, type HTMLAttributes } from "react";
 import type { Components } from "react-markdown";
 import AnalyseButton from "@/components/viz/analyse-button";
 import CircuitFence from "@/components/circuit-fence";
 import { looksLikePython } from "@/lib/viz/pyodide";
+
+function normalizeMathDelimiters(md: string): string {
+  const protectedBlocks: string[] = [];
+  let out = md.replace(/(```[\s\S]*?```|`[^`\n]+`)/g, (m) => {
+    protectedBlocks.push(m);
+    return `\x00MATHP${protectedBlocks.length - 1}\x00`;
+  });
+  out = out.replace(/\\\[([\s\S]*?)\\\]/g, (_m, inner) => `\n$$\n${inner.trim()}\n$$\n`);
+  out = out.replace(/\\\((.+?)\\\)/g, (_m, inner) => `$${inner.trim()}$`);
+  out = out.replace(/\x00MATHP(\d+)\x00/g, (_m, i) => protectedBlocks[parseInt(i, 10)]);
+  return out;
+}
 
 const BOX_DRAWING_RE = /[\u2500-\u257F\u2580-\u259F\u25A0-\u25FF\u2190-\u21FF\u2080-\u2089\u25CB\u25A1\u25AA\u25AB\u25AC\u25AD]/;
 
@@ -260,10 +274,15 @@ interface MarkdownViewerProps {
 }
 
 export default function MarkdownViewer({ content, enableDropcap }: MarkdownViewerProps) {
+  const normalized = useMemo(() => normalizeMathDelimiters(content), [content]);
   return (
     <div className={`reader-prose ${enableDropcap ? "has-dropcap" : ""}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {content}
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false }]]}
+        components={components}
+      >
+        {normalized}
       </ReactMarkdown>
     </div>
   );
