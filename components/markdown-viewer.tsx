@@ -5,7 +5,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import hljs from "highlight.js";
-import { useState, useCallback, useMemo, type ReactNode, type HTMLAttributes } from "react";
+import { useState, useCallback, useMemo, useEffect, type ReactNode, type HTMLAttributes } from "react";
 import type { Components } from "react-markdown";
 import AnalyseButton from "@/components/viz/analyse-button";
 import CircuitFence from "@/components/circuit-fence";
@@ -93,11 +93,81 @@ function RoadmapBlock({ lines }: { lines: string[] }) {
   );
 }
 
+let mermaidSeq = 0;
+
+function MermaidBlock({ code }: { code: string }) {
+  const [svg, setSvg] = useState<string>("");
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const id = `mmd-${Date.now()}-${++mermaidSeq}`;
+    (async () => {
+      try {
+        const mermaid = (await import("mermaid")).default;
+        const isDark = document.documentElement.dataset.theme === "dark";
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? "dark" : "neutral",
+          securityLevel: "strict",
+          fontFamily: "inherit",
+        });
+        const { svg } = await mermaid.render(id, code);
+        if (!cancelled) {
+          setSvg(svg);
+          setErr(null);
+        }
+      } catch (e) {
+        if (!cancelled) setErr(e instanceof Error ? e.message : "Failed to render diagram");
+      }
+    })();
+    return () => {
+      cancelled = true;
+      const stale = document.getElementById(`d${id}`);
+      if (stale) stale.remove();
+    };
+  }, [code]);
+
+  if (err) {
+    return (
+      <div className="my-6 overflow-hidden rounded-xl" style={{ border: "1px solid var(--border-subtle)" }}>
+        <pre className="overflow-x-auto p-4 text-sm" style={{ background: "var(--pre-bg)", color: "var(--pre-text)", margin: 0 }}>
+          <code>{code}</code>
+        </pre>
+        <div className="px-3 py-2 text-[11px]" style={{ background: "var(--bg-hover)", color: "#b45309" }}>
+          Mermaid diagram could not be rendered.
+        </div>
+      </div>
+    );
+  }
+
+  if (!svg) {
+    return (
+      <div className="my-6 rounded-xl px-4 py-6 text-sm" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)", color: "var(--text-tertiary)" }}>
+        Rendering diagram...
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="mermaid-diagram my-6 overflow-x-auto rounded-xl p-4"
+      style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-subtle)" }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
 function CodeBlock({ className, children, ...props }: MdBlockProps) {
   const text = String(children);
 
   const langMatch = /language-([\w+-]+)/.exec(className || "");
   const rawLang = langMatch ? langMatch[1].toLowerCase() : "";
+
+  // ```mermaid fences render as diagrams.
+  if (rawLang === "mermaid" || rawLang === "flowchart" || rawLang === "sequence" || rawLang === "gantt") {
+    return <MermaidBlock code={text.replace(/\n$/, "")} />;
+  }
 
   // ```circuit fences render as inline schemdraw schematics in the browser.
   if (rawLang === "circuit" || rawLang === "schemdraw") {

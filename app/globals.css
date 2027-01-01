@@ -2026,3 +2026,6 @@ main::after {
 }
 .katex-display > .katex { text-align: center; }
 .reader-prose .katex-display { scrollbar-width: thin; }
+/* ============ Mermaid diagrams ============ */
+.mermaid-diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.mermaid-diagram .nodeLabel, .mermaid-diagram .edgeLabel { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; }
