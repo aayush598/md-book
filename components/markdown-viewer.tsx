@@ -110,7 +110,15 @@ function MermaidBlock({ code }: { code: string }) {
           startOnLoad: false,
           theme: isDark ? "dark" : "neutral",
           securityLevel: "strict",
-          fontFamily: "inherit",
+          fontFamily: "Arial, Helvetica, sans-serif",
+          flowchart: {
+            htmlLabels: true,
+            nodeSpacing: 55,
+            rankSpacing: 65,
+            padding: 16,
+            useMaxWidth: false,
+            curve: "basis",
+          },
         });
         const { svg } = await mermaid.render(id, code);
         if (!cancelled) {
